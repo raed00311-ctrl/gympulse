@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GymPulse Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--tx:#0f1f3d;--mu:#6b7a90;--bd:#e2e7ef;--pr:#2563eb;--hv:#eef3fb}
+.dark{--bg:#0b1220;--card:#131c2e;--tx:#e6ecf5;--mu:#8d9ab0;--bd:#243049;--hv:#1b2740}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Cairo,sans-serif;background:var(--bg);color:var(--tx);font-size:14px}
+html[lang=ar] body{font-family:Cairo,Inter,sans-serif}
+.app{display:flex;min-height:100vh}
+aside{width:220px;background:var(--card);border-inline-end:1px solid var(--bd);padding:14px 10px;position:sticky;top:0;height:100vh;flex-shrink:0;transition:transform .2s}
+aside.c{width:64px}aside.c .l{display:none}
+aside .brand{font-weight:700;color:var(--pr);padding:6px 10px 16px;font-size:16px}
+nav button{display:flex;gap:10px;align-items:center;width:100%;padding:9px 10px;border:0;background:none;color:var(--mu);border-radius:8px;cursor:pointer;text-align:start;margin-bottom:2px;font:inherit;white-space:nowrap}
+nav button:hover{background:var(--hv);color:var(--tx)}
+nav button.on{background:var(--pr);color:#fff}
+nav .n{min-width:20px;text-align:center}
+main{flex:1;min-width:0}
+header{display:flex;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--bd);background:var(--card);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+header h1{font-size:17px;margin:0 auto 0 0}
+html[dir=rtl] header h1{margin:0 0 0 auto}
+.in{padding:18px;max-width:1200px}
+.btn{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:7px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px;white-space:nowrap}
+.btn:hover{border-color:var(--pr)}
+.btn.p{background:var(--pr);border-color:var(--pr);color:#fff}
+.btn.g{background:#16a34a;border-color:#16a34a;color:#fff}
+.btn.d{background:#dc2626;border-color:#dc2626;color:#fff}
+.btn.s{padding:4px 9px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:default}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.tb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+input,select,textarea{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--pr)}
+.grow{flex:1;min-width:180px}
+table{width:100%;border-collapse:collapse;background:var(--card)}
+.tw{overflow-x:auto;border:1px solid var(--bd);border-radius:12px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--bd);text-align:start;white-space:nowrap}
+th{font-size:12px;color:var(--mu);background:var(--hv)}
+tr:last-child td{border-bottom:0}
+.bd{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.bd:before{content:"";width:6px;height:6px;border-radius:50%;background:#fff;opacity:.85}
+.Active{background:#16a34a}.Expiring{background:#f97316}.Expired{background:#dc2626}.Frozen{background:#3b82f6}.Cancelled{background:#6b7280}.None{background:#94a3b8}
+.stat b{font-size:26px;display:block;margin-top:6px}
+.stat span{color:var(--mu);font-size:12px}
+.mask{position:fixed;inset:0;background:rgba(5,10,20,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:14px}
+.modal{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px;width:100%;max-width:480px;max-height:90vh;overflow:auto}
+.modal.w{max-width:760px}
+.fl{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.fl label{font-size:12px;color:var(--mu)}
+.fl input,.fl select,.fl textarea{width:100%}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd)}
+.row:last-child{border-bottom:0}
+.err{color:#dc2626;font-size:13px;min-height:18px;margin-top:6px}
+.toast{position:fixed;bottom:18px;inset-inline-end:18px;background:#16a34a;color:#fff;padding:10px 16px;border-radius:10px;z-index:70;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.toast.b{background:#dc2626}
+.mu{color:var(--mu)}
+.bar{height:8px;border-radius:4px;background:var(--hv);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--pr)}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:14px;position:relative}
+.login .card{width:100%;max-width:380px;padding:26px}
+.pw{position:relative}
+.pw button{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mu);cursor:pointer;font:inherit;font-size:12px}
+.pager{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:10px;color:var(--mu)}
+.ham{display:none}
+.chart{display:flex;gap:12px;align-items:flex-end;height:220px}
+.chart > div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;align-items:center;gap:6px;font-size:12px}
+.chart i{width:100%;max-width:48px;background:var(--pr);border-radius:6px 6px 0 0}
+.note{background:var(--hv);border-radius:8px;padding:10px;font-size:12px;color:var(--mu)}
+@media (max-width:820px){
+ aside{position:fixed;z-index:40;inset-inline-start:0;transform:translateX(-100%)}
+ html[dir=rtl] aside{transform:translateX(100%)}
+ aside.open{transform:none}
+ aside.c{width:220px}aside.c .l{display:inline}
+ .ham{display:inline-block}
+ .in{padding:12px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="m"></div>
+<script>
+/* ============ Utilities ============ */
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, '0');
+const fmt = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => fmt(new Date());
+const P = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const add = (s, n) => { const d = P(s); d.setDate(d.getDate() + n); return fmt(d); };
+const rem = (end, t = today()) => Math.round((P(end) - P(t)) / 864e5);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nowStr = () => { const d = new Date(); return `${today()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const nid = (pre, ids, n) => `${pre}-${String(Math.max(0, ...ids.map(i => Number(String(i).replace(/\D/g, '')) || 0)) + 1).padStart(n, '0')}`;
+const PAGE = 8;
+
+/* ============ i18n ============ */
+const I = {
+en: {
+ app: 'GymPulse Pro', login: 'Sign in to GymPulse Pro', user: 'Username', pass: 'Password', show: 'Show', hide: 'Hide', signin: 'Sign in',
+ demo: 'Demo accounts (click to fill)', adm: 'Administrator', rec: 'Receptionist', bad: 'Invalid username or password.', req: 'This field is required.',
+ dash: 'Dashboard', mem: 'Members', plans: 'Membership Plans', subs: 'Subscriptions', ren: 'Renewals & Alerts', rep: 'Reports', emp: 'Employees', set: 'Settings', out: 'Logout',
+ tm: 'Total Members', actS: 'Active Subscriptions', expS: 'Expiring Soon (≤ 5 days)', expd: 'Expired Subscriptions', rev: 'Total Revenue', mrev: 'Monthly Revenue',
+ dist: 'Membership Distribution', up: 'Upcoming Expirations (next 5 days)', recent: 'Recent Activity', qa: 'Quick Actions', reg: 'Register New Member', newsub: 'Create Subscription', find: 'Search Member',
+ search: 'Search by name, ID or phone', all: 'All', status: 'Status', actions: 'Actions', view: 'View', edit: 'Edit', save: 'Save', cancel: 'Cancel', close: 'Close', confirm: 'Confirm',
+ none: 'No subscription', norec: 'No records found', days: 'days', from: 'From', to: 'To', prev: 'Previous', next: 'Next', pageOf: 'Page {p} of {t}', csv: 'Export CSV',
+ member: 'Member', phone: 'Phone', join: 'Join date', expiry: 'Expiry date', id: 'ID', plan: 'Plan', emp2: 'Employee', start: 'Start date', end: 'End date', amount: 'Amount paid (JD)',
+ duration: 'Duration (days)', price: 'Price (JD)', name_en: 'Plan name (English)', name_ar: 'Plan name (Arabic)', type: 'Type', typeNew: 'New', typeRen: 'Renewal',
+ addMem: 'Add member', editMem: 'Edit member', profile: 'Member profile', personal: 'Personal information', curSub: 'Current subscription', history: 'Membership history', totalPaid: 'Total paid',
+ createFor: 'Create subscription', fullName: 'Full name', role: 'Role', shift: 'Shift', username: 'Username', password: 'Password',
+ membersSub: 'Search, view profiles and manage member records', plansSub: 'Durations, prices and availability', addPlan: 'Add plan', editPlan: 'Edit plan', activate: 'Activate', deactivate: 'Deactivate',
+ subsSub: 'All subscription records, renewals and billing', subId: 'Subscription ID', newSub: 'New subscription', selMem: 'Select member', selPlan: 'Select plan', calc: 'Calculated end date',
+ subDetails: 'Subscription details', sortNew: 'Newest', sortEnd: 'Ending soonest', sortAmt: 'Amount (high to low)',
+ renSub: 'Subscriptions that need action now', rule: 'Rule: 0 ≤ (expiry − today) ≤ 5 days', tApp: 'Approaching', tExp: 'Expired', tPau: 'Frozen & cancelled',
+ remaining: 'Remaining', overdue: 'overdue', renew: 'Renew', freeze: 'Freeze', resume: 'Resume', cancelSub: 'Cancel',
+ mRenew: 'Renew {plan} for {name}? The new expiry date will be {end}.', mFreeze: 'Freeze the subscription for {name}?', mResume: 'Resume the subscription for {name}?', mCancel: 'Cancel the subscription for {name}? This is recorded as cancelled.',
+ confirmT: 'Confirm action', repSub: 'Revenue, status breakdown and CSV export', fromD: 'From date', toD: 'To date', frozenS: 'Frozen subscriptions', rangeRev: 'Revenue in range', renCount: 'Renewals',
+ monthChart: 'Revenue by month (JD)', planBreak: 'Revenue by plan', csvHint: 'Select the text and copy it into a .csv file.',
+ empSub: 'Front-desk staff and administrator accounts', addEmp: 'Add employee', editEmp: 'Edit employee', admin: 'Administrator', receptionist: 'Receptionist',
+ setTitle: 'Settings', setSub: 'Appearance, language and system notes', appearance: 'Appearance & language', theme: 'Theme', language: 'Language', light: 'Light', dark: 'Dark',
+ account: 'Account', archT: 'Backend readiness', archB: 'Pages use one service layer (business rules and data access) over the four entities USERS, PLANS, MEMBERS and SUBSCRIPTIONS. Replacing it with API calls is the only change needed to connect a real backend.',
+ adminOnly: 'This section is available to administrators only.', noPerm: 'You do not have permission to perform this action.',
+ errs: { err_dup: 'This member already has a current subscription. Renew it instead.', err_past: 'Start date cannot be in the past.', err_plan: 'Select an active plan.', err_state: 'This action is not allowed for the current status.',
+  err_member: 'Member not found.', amt: 'Enter a valid amount.', date: 'Enter a valid date.', phone: 'Enter a valid phone number.', name: 'Enter a valid name (at least 2 characters).',
+  pw: 'Password must be at least 4 characters.', taken: 'This username is already taken.', planf: 'Fill in both plan names, a duration above 0 and a valid price.', noperm: 'You do not have permission to perform this action.' },
+ saved: 'Saved', okNew: 'Subscription created', okRen: 'Subscription renewed', okFr: 'Subscription frozen', okRes: 'Subscription resumed', okCan: 'Subscription cancelled',
+ exported: 'CSV ready', notifs: 'Expiration alerts', noAlerts: 'No subscriptions expiring within 5 days.', switchLang: 'العربية', switchTheme: 'Theme',
+ k_new: 'New subscription', k_renew: 'Renewal', k_freeze: 'Freeze', k_resume: 'Resume', k_cancel: 'Cancellation', k_member: 'Member', k_plan: 'Plan', k_employee: 'Employee',
+ Active: 'Active', 'Expiring Soon': 'Expiring Soon', Expired: 'Expired', Frozen: 'Frozen', Cancelled: 'Cancelled', None: 'No subscription', Inactive: 'Inactive', Plan_active: 'Active', Plan_inactive: 'Inactive'
+},
+ar: {
+ app: 'جيم بالس برو', login: 'تسجيل الدخول إلى جيم بالس برو', user: 'اسم المستخدم', pass: 'كلمة المرور', show: 'إظهار', hide: 'إخفاء', signin: 'دخول',
+ demo: 'حسابات تجريبية (اضغط للتعبئة)', adm: 'مدير النظام', rec: 'موظف الاستقبال', bad: 'اسم المستخدم أو كلمة المرور غير صحيحة.', req: 'هذا الحقل مطلوب.',
+ dash: 'لوحة التحكم', mem: 'الأعضاء', plans: 'باقات الاشتراك', subs: 'الاشتراكات', ren: 'التجديدات والتنبيهات', rep: 'التقارير', emp: 'الموظفون', set: 'الإعدادات', out: 'تسجيل الخروج',
+ tm: 'إجمالي الأعضاء', actS: 'الاشتراكات النشطة', expS: 'قارب على الانتهاء (5 أيام أو أقل)', expd: 'الاشتراكات المنتهية', rev: 'إجمالي الإيرادات', mrev: 'إيرادات هذا الشهر',
+ dist: 'توزيع حالات العضوية', up: 'انتهاءات قريبة (خلال 5 أيام)', recent: 'النشاط الأخير', qa: 'إجراءات سريعة', reg: 'تسجيل عضو جديد', newsub: 'إنشاء اشتراك', find: 'بحث عن عضو',
+ search: 'ابحث بالاسم أو الرقم أو الهاتف', all: 'الكل', status: 'الحالة', actions: 'الإجراءات', view: 'عرض', edit: 'تعديل', save: 'حفظ', cancel: 'إلغاء', close: 'إغلاق', confirm: 'تأكيد',
+ none: 'لا يوجد اشتراك', norec: 'لا توجد سجلات', days: 'يوم', from: 'من', to: 'إلى', prev: 'السابق', next: 'التالي', pageOf: 'صفحة {p} من {t}', csv: 'تصدير CSV',
+ member: 'العضو', phone: 'الهاتف', join: 'تاريخ الانضمام', expiry: 'تاريخ الانتهاء', id: 'الرقم', plan: 'الباقة', emp2: 'الموظف', start: 'تاريخ البداية', end: 'تاريخ النهاية', amount: 'المبلغ المدفوع (دينار)',
+ duration: 'المدة (بالأيام)', price: 'السعر (دينار)', name_en: 'اسم الباقة (إنجليزي)', name_ar: 'اسم الباقة (عربي)', type: 'النوع', typeNew: 'جديد', typeRen: 'تجديد',
+ addMem: 'إضافة عضو', editMem: 'تعديل عضو', profile: 'ملف العضو', personal: 'المعلومات الشخصية', curSub: 'الاشتراك الحالي', history: 'سجل العضوية', totalPaid: 'إجمالي المدفوع',
+ createFor: 'إنشاء اشتراك', fullName: 'الاسم الكامل', role: 'الصلاحية', shift: 'الوردية', username: 'اسم المستخدم', password: 'كلمة المرور',
+ membersSub: 'ابحث، واستعرض الملفات، وأدر بيانات الأعضاء', plansSub: 'المدد والأسعار وحالة التفعيل', addPlan: 'إضافة باقة', editPlan: 'تعديل باقة', activate: 'تفعيل', deactivate: 'تعطيل',
+ subsSub: 'سجل كل الاشتراكات والتجديدات والمدفوعات', subId: 'رقم الاشتراك', newSub: 'اشتراك جديد', selMem: 'اختر العضو', selPlan: 'اختر الباقة', calc: 'تاريخ الانتهاء المحسوب',
+ subDetails: 'تفاصيل الاشتراك', sortNew: 'الأحدث', sortEnd: 'الأقرب انتهاءً', sortAmt: 'المبلغ (الأعلى أولاً)',
+ renSub: 'اشتراكات تحتاج إجراءً الآن', rule: 'القاعدة: 0 ≤ (تاريخ الانتهاء − اليوم) ≤ 5 أيام', tApp: 'قريبة الانتهاء', tExp: 'منتهية', tPau: 'مجمّدة وملغاة',
+ remaining: 'المتبقي', overdue: 'متأخر', renew: 'تجديد', freeze: 'تجميد', resume: 'استئناف', cancelSub: 'إلغاء',
+ mRenew: 'تجديد {plan} للعضو {name}؟ سيصبح تاريخ الانتهاء الجديد {end}.', mFreeze: 'تجميد اشتراك العضو {name}؟', mResume: 'استئناف اشتراك العضو {name}؟', mCancel: 'إلغاء اشتراك العضو {name}؟ سيُسجَّل كملغى.',
+ confirmT: 'تأكيد الإجراء', repSub: 'الإيرادات وتوزيع الحالات وتصدير CSV', fromD: 'من تاريخ', toD: 'إلى تاريخ', frozenS: 'الاشتراكات المجمّدة', rangeRev: 'الإيرادات في الفترة', renCount: 'التجديدات',
+ monthChart: 'الإيرادات الشهرية (دينار)', planBreak: 'الإيرادات حسب الباقة', csvHint: 'حدّد النص وانسخه إلى ملف .csv.',
+ empSub: 'موظفو الاستقبال وحسابات المديرين', addEmp: 'إضافة موظف', editEmp: 'تعديل موظف', admin: 'مدير النظام', receptionist: 'موظف استقبال',
+ setTitle: 'الإعدادات', setSub: 'المظهر واللغة وملاحظات النظام', appearance: 'المظهر واللغة', theme: 'المظهر', language: 'اللغة', light: 'نهاري', dark: 'ليلي',
+ account: 'الحساب', archT: 'الجاهزية للخادم الخلفي', archB: 'تستخدم الصفحات طبقة خدمات واحدة (القواعد وسحب البيانات) فوق الكيانات الأربعة USERS وPLANS وMEMBERS وSUBSCRIPTIONS. استبدالها بطلبات API هو التغيير الوحيد للربط مع خادم حقيقي.',
+ adminOnly: 'هذا القسم متاح لمدير النظام فقط.', noPerm: 'ليست لديك صلاحية لتنفيذ هذا الإجراء.',
+ errs: { err_dup: 'هذا العضو لديه اشتراك حالي بالفعل. قم بتجديده بدلاً من ذلك.', err_past: 'تاريخ البداية لا يمكن أن يكون في الماضي.', err_plan: 'اختر باقة مفعّلة.', err_state: 'هذا الإجراء غير متاح لحالة الاشتراك الحالية.',
+  err_member: 'العضو غير موجود.', amt: 'أدخل مبلغاً صحيحاً.', date: 'أدخل تاريخاً صحيحاً.', phone: 'أدخل رقم هاتف صحيحاً.', name: 'أدخل اسماً صحيحاً (حرفان على الأقل).',
+  pw: 'كلمة المرور يجب أن تكون 4 أحرف على الأقل.', taken: 'اسم المستخدم مستخدم مسبقاً.', planf: 'أدخل الاسمين بالعربية والإنجليزية، ومدة أكبر من صفر، وسعراً صحيحاً.', noperm: 'ليست لديك صلاحية لتنفيذ هذا الإجراء.' },
+ saved: 'تم الحفظ', okNew: 'تم إنشاء الاشتراك', okRen: 'تم تجديد الاشتراك', okFr: 'تم تجميد الاشتراك', okRes: 'تم استئناف الاشتراك', okCan: 'تم إلغاء الاشتراك',
+ exported: 'ملف CSV جاهز', notifs: 'تنبيهات الانتهاء', noAlerts: 'لا توجد اشتراكات تنتهي خلال 5 أيام.', switchLang: 'English', switchTheme: 'المظهر',
+ k_new: 'اشتراك جديد', k_renew: 'تجديد', k_freeze: 'تجميد', k_resume: 'استئناف', k_cancel: 'إلغاء', k_member: 'عضو', k_plan: 'باقة', k_employee: 'موظف',
+ Active: 'نشط', 'Expiring Soon': 'قارب على الانتهاء', Expired: 'منتهي', Frozen: 'مجمّد', Cancelled: 'ملغى', None: 'لا يوجد اشتراك', Inactive: 'غير مفعّلة', Plan_active: 'مفعّلة', Plan_inactive: 'غير مفعّلة'
+}};
+const t = (k, v) => { let s = I[S.lang][k] ?? I.en[k] ?? k; if (v) for (const x in v) s = s.replace(`{${x}}`, v[x]); return s; };
+const te = k => I[S.lang].errs[k] ?? I.en.errs[k] ?? k;
+
+/* ============ Seed data ============ */
+function seed() {
+  const T0 = today();
+  const users = [
+    { id: 'U1', name: 'Tariq Al-Mansoor', un: 'admin', pw: 'admin123', role: 'Admin', phone: '+962 79 510 2201', shift: 'Management' },
+    { id: 'U2', name: 'Nadia Haddad', un: 'receptionist', pw: 'user123', role: 'User', phone: '+962 78 640 8812', shift: 'Morning (08:00-16:00)' },
+    { id: 'U3', name: 'Omar Smadi', un: 'omar_desk', pw: 'user123', role: 'User', phone: '+962 77 901 4430', shift: 'Evening (16:00-23:00)' },
+  ];
+  const plans = [
+    { id: 'P1', en: 'Monthly Membership', ar: 'اشتراك شهري', days: 30, price: 45, active: true },
+    { id: 'P2', en: 'Quarterly Membership', ar: 'اشتراك ربع سنوي', days: 90, price: 120, active: true },
+    { id: 'P3', en: 'Semi-Annual Membership', ar: 'اشتراك نصف سنوي', days: 180, price: 215, active: true },
+    { id: 'P4', en: 'Annual Membership', ar: 'اشتراك سنوي', days: 365, price: 380, active: true },
+    { id: 'P5', en: 'Off-Peak Morning Pass', ar: 'تمرين الفترة الصباحية', days: 30, price: 30, active: false },
+  ];
+  const mem = [
+    ['MBR-1001', 'Zaid Al-Khatib', '+962 79 812 3301', -120], ['MBR-1002', 'Lama Abu-Hassan', '+962 78 521 9044', -90],
+    ['MBR-1003', 'Khaled Mahmoud', '+962 77 410 7782', -60], ['MBR-1004', 'Rami Qasem', '+962 79 603 1198', -16],
+    ['MBR-1005', 'Sara Darwish', '+962 78 994 2105', -90], ['MBR-1006', 'Fadi Nassar', '+962 77 234 5567', -120],
+    ['MBR-1007', 'Haya Al-Omari', '+962 79 345 8910', -40], ['MBR-1008', 'Yousef Odeh', '+962 78 711 6623', -60],
+    ['MBR-1009', 'Dina Rashid', '+962 79 220 4411', -5],
+  ].map(x => ({ id: x[0], name: x[1], phone: x[2], join: add(T0, x[3]) }));
+  const mk = (id, m, p, off, st, u, fz = null, type = 'New') => {
+    const pl = plans.find(x => x.id === p), s = add(T0, off);
+    return { id, m, p, u, type, start: s, end: add(s, pl.days), amt: pl.price, st, fz: fz === null ? null : add(T0, fz), at: s + ' 09:00' };
+  };
+  const subs = [
+    mk('SUB-498', 'MBR-1003', 'P1', -55, 'Active', 'U3'),
+    mk('SUB-501', 'MBR-1001', 'P2', -88, 'Active', 'U2'),
+    mk('SUB-502', 'MBR-1002', 'P1', -26, 'Active', 'U2'),
+    mk('SUB-503', 'MBR-1003', 'P1', -25, 'Active', 'U1', null, 'Renewal'),
+    mk('SUB-504', 'MBR-1004', 'P1', -16, 'Active', 'U2'),
+    mk('SUB-505', 'MBR-1005', 'P3', -90, 'Active', 'U1'),
+    mk('SUB-506', 'MBR-1006', 'P2', -120, 'Active', 'U3'),
+    mk('SUB-507', 'MBR-1007', 'P2', -40, 'Frozen', 'U2', -10),
+    mk('SUB-508', 'MBR-1008', 'P1', -50, 'Cancelled', 'U3'),
+  ];
+  const acts = [
+    { k: 'renew', en: 'Renewed Monthly Membership for Khaled Mahmoud', ar: 'تجديد الاشتراك الشهري للعضو خالد محمود', by: 'Tariq Al-Mansoor', at: T0 + ' 10:15' },
+    { k: 'new', en: 'Created Monthly Membership for Rami Qasem', ar: 'إنشاء اشتراك شهري للعضو رامي قاسم', by: 'Nadia Haddad', at: T0 + ' 09:40' },
+    { k: 'freeze', en: 'Froze Quarterly Membership for Haya Al-Omari', ar: 'تجميد الاشتراك ربع السنوي للعضوة هيا العمري', by: 'Nadia Haddad', at: T0 + ' 08:20' },
+    { k: 'cancel', en: 'Cancelled Monthly Membership for Yousef Odeh', ar: 'إلغاء الاشتراك الشهري للعضو يوسف عودة', by: 'Omar Smadi', at: T0 + ' 17:05' },
+  ];
+  return { users, plans, mem, subs, acts };
+}
+
+/* ============ State ============ */
+const KEY = 'gympulse.web.v1';
+let D = JSON.parse(localStorage.getItem(KEY) || 'null') || seed();
+let S = { u: null, p: 'dash', lang: localStorage.getItem('gp.lang') || 'en', theme: localStorage.getItem('gp.theme') || 'light', col: false, open: false, q: '', f: 'ALL', sort: 'end', pg: 1, tab: 'ap', from: '', to: '', sess: sessionStorage.getItem('gp.user') };
+let PEND = null;
+const save = () => localStorage.setItem(KEY, JSON.stringify(D));
+const sessUser = () => D.users.find(u => u.id === S.sess) || null;
+S.u = sessUser();
+
+/* ============ Business rules (mirror of the React service layer) ============ */
+const sOf = s => {
+  if (s.st === 'Cancelled') return 'Cancelled';
+  if (s.st === 'Frozen') return 'Frozen';
+  const r = rem(s.end);
+  return r < 0 ? 'Expired' : r <= 5 ? 'Expiring Soon' : 'Active';
+};
+const cur = mid => D.subs.filter(s => s.m === mid).sort((a, b) => b.end.localeCompare(a.end) || b.at.localeCompare(a.at))[0];
+const isCur = s => cur(s.m) === s;
+const mSt = mid => { const c = cur(mid); return c ? sOf(c) : 'None'; };
+const curAll = () => D.mem.map(m => cur(m.id)).filter(Boolean);
+const blocking = mid => { const c = cur(mid); return !!c && ['Active', 'Expiring Soon', 'Frozen'].includes(sOf(c)); };
+const mName = id => D.mem.find(m => m.id === id)?.name || id;
+const pName = id => { const p = D.plans.find(x => x.id === id); return p ? (S.lang === 'ar' ? p.ar : p.en) : id; };
+const uName = id => D.users.find(u => u.id === id)?.name || id;
+const isAdm = () => S.u?.role === 'Admin';
+const badge = st => `<span class="bd ${st.split(' ')[0]}">${t(st)}</span>`;
+const logAct = (k, en, ar) => { D.acts.unshift({ k, en, ar, by: S.u.name, at: nowStr() }); D.acts = D.acts.slice(0, 40); };
+const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '') && !isNaN(P(s));
+const validPhone = s => /^\+?[\d\s-]{7,20}$/.test((s || '').trim());
+
+function svcAddSub(mid, pid, start, amt) {
+  if (!D.mem.some(m => m.id === mid)) return 'err_member';
+  const p = D.plans.find(x => x.id === pid);
+  if (!p || !p.active) return 'err_plan';
+  if (!isDate(start)) return 'date';
+  if (rem(start) < 0) return 'err_past';
+  if (!(amt >= 0)) return 'amt';
+  if (blocking(mid)) return 'err_dup';
+  D.subs.unshift({ id: nid('SUB', D.subs.map(s => s.id), 3), m: mid, p: pid, u: S.u.id, type: 'New', start, end: add(start, p.days), amt: +amt, st: 'Active', fz: null, at: nowStr() });
+  logAct('new', `New subscription (${p.en}) for ${mName(mid)}`, `اشتراك جديد (${p.ar}) للعضو ${mName(mid)}`);
+  return null;
+}
+function svcRenew(id) {
+  const c = D.subs.find(s => s.id === id);
+  if (!c || !isCur(c)) return 'err_state';
+  const st = sOf(c);
+  if (st === 'Cancelled' || st === 'Frozen') return 'err_state';
+  const p = D.plans.find(x => x.id === c.p);
+  const base = rem(c.end) >= 0 ? c.end : today();
+  D.subs.unshift({ id: nid('SUB', D.subs.map(s => s.id), 3), m: c.m, p: c.p, u: S.u.id, type: 'Renewal', start: base, end: add(base, p.days), amt: p.price, st: 'Active', fz: null, at: nowStr() });
+  logAct('renew', `Renewed ${p.en} for ${mName(c.m)}`, `تجديد ${p.ar} للعضو ${mName(c.m)}`);
+  return null;
+}
+function svcFreeze(id) {
+  const c = D.subs.find(s => s.id === id);
+  if (!c || !isCur(c) || !['Active', 'Expiring Soon'].includes(sOf(c))) return 'err_state';
+  c.st = 'Frozen'; c.fz = today();
+  logAct('freeze', `Froze subscription for ${mName(c.m)}`, `تجميد اشتراك العضو ${mName(c.m)}`);
+  return null;
+}
+function svcResume(id) {
+  const c = D.subs.find(s => s.id === id);
+  if (!c || !isCur(c) || sOf(c) !== 'Frozen') return 'err_state';
+  const paused = c.fz ? Math.max(0, Math.round((P(today()) - P(c.fz)) / 864e5)) : 0;
+  c.end = add(c.end, paused); c.st = 'Active'; c.fz = null;
+  logAct('resume', `Resumed subscription for ${mName(c.m)}`, `استئناف اشتراك العضو ${mName(c.m)}`);
+  return null;
+}
+function svcCancel(id) {
+  const c = D.subs.find(s => s.id === id);
+  if (!c || !isCur(c) || sOf(c) === 'Cancelled') return 'err_state';
+  c.st = 'Cancelled';
+  logAct('cancel', `Cancelled subscription for ${mName(c.m)}`, `إلغاء اشتراك العضو ${mName(c.m)}`);
+  return null;
+}
+const renewEnd = c => add(rem(c.end) >= 0 ? c.end : today(), D.plans.find(p => p.id === c.p).days);
+
+/* ============ Rendering helpers ============ */
+const $html = h => h;
+function openM(title, body, form, wide, id) {
+  $('#m').innerHTML = `<div class="mask"><div class="modal ${wide ? 'w' : ''}"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3 style="margin:0;font-size:16px">${title}</h3><button class="btn s" data-a="close">✕</button></div>
+  <form data-f="${form}" ${id ? `data-id="${id}"` : ''}>${body}<div class="err" id="ferr"></div>
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">${form === 'show' ? '' : `<button type="button" class="btn" data-a="close">${t('cancel')}</button><button class="btn p" type="submit">${t('save')}</button>`}</div></form></div></div>`;
+}
+function closeM() { $('#m').innerHTML = ''; }
+function toast(msg, bad) { const d = document.createElement('div'); d.className = 'toast' + (bad ? ' b' : ''); d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+const fl = (name, label, type, val, extra = '') => `<div class="fl"><label>${label}</label><input name="${name}" type="${type}" value="${esc(val)}" ${extra}></div>`;
+const pager = (n, pages) => n > PAGE ? `<div class="pager"><button class="btn s" ${S.pg <= 1 ? 'disabled' : ''} data-a="pg" data-n="-1">${t('prev')}</button><span>${t('pageOf', { p: S.pg, t: pages })}</span><button class="btn s" ${S.pg >= pages ? 'disabled' : ''} data-a="pg" data-n="1">${t('next')}</button></div>` : '';
+const stat = (l, v, c = '') => `<div class="card stat"><span>${l}</span><b style="${c ? 'color:' + c : ''}">${v}</b></div>`;
+
+/* ============ Login ============ */
+function loginV() {
+  return `<div class="login" style="flex-direction:column">
+  <div style="position:absolute;top:14px;inset-inline-end:14px;display:flex;gap:6px"><button class="btn s" data-a="lang">${t('switchLang')}</button><button class="btn s" data-a="theme">◐</button></div>
+  <div class="card"><div style="font-size:20px;font-weight:700;color:var(--pr);margin-bottom:4px">${t('app')}</div>
+  <p class="mu" style="margin:0 0 16px">${t('login')}</p>
+  <form data-f="login">
+   <div class="fl"><label>${t('user')}</label><input name="u" autocomplete="username"></div>
+   <div class="fl"><label>${t('pass')}</label><div class="pw"><input name="p" type="password" autocomplete="current-password" style="width:100%;padding-inline-end:56px"><button type="button" data-a="pw">${t('show')}</button></div></div>
+   <div class="err" id="ferr"></div>
+   <button class="btn p" style="width:100%;padding:10px" type="submit">${t('signin')}</button>
+  </form>
+  <div class="mu" style="margin:16px 0 8px;font-size:12px">${t('demo')}</div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
+   <button class="btn" style="text-align:start" data-a="demo" data-u="admin" data-p="admin123"><b>${t('adm')}</b><div class="mu" style="font-size:11px">admin / admin123</div></button>
+   <button class="btn" style="text-align:start" data-a="demo" data-u="receptionist" data-p="user123"><b>${t('rec')}</b><div class="mu" style="font-size:11px">receptionist / user123</div></button>
+  </div></div></div>`;
+}
+
+/* ============ Shell ============ */
+const NAV = [['dash', 'dash', '▦'], ['mem', 'mem', '👥'], ['plans', 'plans', '🏷'], ['subs', 'subs', '🧾'], ['ren', 'ren', '⏰'], ['rep', 'rep', '📊', 1], ['emp', 'emp', '🧑‍💼', 1], ['set', 'set', '⚙']];
+function shell() {
+  const alerts = curAll().filter(s => sOf(s) === 'Expiring Soon').length;
+  const title = t(NAV.find(n => n[0] === S.p)[1]);
+  return `<div class="app">
+  <aside class="${S.col ? 'c' : ''} ${S.open ? 'open' : ''}">
+   <div class="brand">${t('app')}</div>
+   <nav>${NAV.filter(n => !n[3] || isAdm()).map(n => `<button class="${S.p === n[0] ? 'on' : ''}" data-a="go" data-p="${n[0]}"><span class="n">${n[2]}</span><span class="l" style="flex:1">${t(n[1])}</span>${n[0] === 'ren' && alerts ? `<span class="l" style="background:#f97316;color:#fff;border-radius:99px;padding:0 7px;font-size:11px">${alerts}</span>` : ''}</button>`).join('')}</nav>
+   <div style="margin-top:14px"><button class="btn s" style="width:100%" data-a="col">⇔</button></div>
+  </aside>
+  <main>
+   <header>
+    <button class="btn ham" data-a="menu">☰</button>
+    <h1>${title}</h1>
+    <button class="btn" data-a="notif">🔔 ${alerts ? `<span class="bd Expiring" style="padding:1px 7px">${alerts}</span>` : ''}</button>
+    <button class="btn" data-a="lang">${S.lang === 'en' ? 'AR' : 'EN'}</button>
+    <button class="btn" data-a="theme">${S.theme === 'light' ? '🌙' : '☀'}</button>
+    <span class="mu">${esc(S.u.name)} · ${S.u.role === 'Admin' ? t('admin') : t('receptionist')}</span>
+    <button class="btn" data-a="logout">${t('out')}</button>
+   </header>
+   <div class="in" id="pc">${page()}</div>
+  </main></div>`;
+}
+function render() {
+  document.documentElement.lang = S.lang;
+  document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
+  document.body.classList.toggle('dark', S.theme === 'dark');
+  $('#app').innerHTML = S.u ? shell() : loginV();
+}
+function page() {
+  if (['rep', 'emp'].includes(S.p) && !isAdm()) return `<div class="card">${t('adminOnly')}</div>`;
+  return ({ dash, mem, plans: plansP, subs: subsP, ren, rep, emp, set: setP }[S.p] || dash)();
+}
+
+/* ============ Pages ============ */
+function dash() {
+  const cs = curAll();
+  const c = k => cs.filter(s => sOf(s) === k).length;
+  const rev = D.subs.reduce((a, s) => a + s.amt, 0);
+  const mon = today().slice(0, 7);
+  const mrev = D.subs.filter(s => s.start.startsWith(mon)).reduce((a, s) => a + s.amt, 0);
+  const up = cs.filter(s => sOf(s) === 'Expiring Soon').sort((a, b) => a.end.localeCompare(b.end));
+  const dist = ['Active', 'Expiring Soon', 'Expired', 'Frozen', 'Cancelled'];
+  const tot = cs.length || 1;
+  const colors = { Active: '#16a34a', 'Expiring Soon': '#f97316', Expired: '#dc2626', Frozen: '#3b82f6', Cancelled: '#6b7280' };
+  return `<div class="card tb" style="justify-content:space-between"><b>${t('qa')}</b><div class="tb" style="margin:0">
+   ${isAdm() ? `<button class="btn p" data-a="go" data-p="mem" data-new="1">＋ ${t('reg')}</button>` : ''}
+   <button class="btn g" data-a="newSub">＋ ${t('newsub')}</button>
+   <button class="btn" data-a="go" data-p="mem">🔍 ${t('find')}</button></div></div>
+  <div class="grid g4" style="margin:14px 0">
+   ${stat(t('tm'), D.mem.length, '#2563eb')}${stat(t('actS'), c('Active'), '#16a34a')}${stat(t('expS'), c('Expiring Soon'), '#f97316')}${stat(t('expd'), c('Expired'), '#dc2626')}
+   ${isAdm() ? stat(t('rev'), rev + ' JD', '#2563eb') + stat(t('mrev'), mrev + ' JD', '#16a34a') : ''}
+  </div>
+  <div class="grid g2">
+   <div class="card"><b>${t('up')}</b><div style="margin-top:8px">${up.length ? up.map(s => `<div class="row"><div><b>${esc(mName(s.m))}</b><div class="mu" style="font-size:12px">${D.mem.find(m => m.id === s.m).phone} · ${pName(s.p)} · ${s.end}</div></div><div style="text-align:end">${badge('Expiring Soon')}<div class="mu" style="font-size:12px">${rem(s.end)} ${t('days')}</div></div></div>`).join('') : `<p class="mu">${t('noAlerts')}</p>`}</div></div>
+   <div class="card"><b>${t('dist')}</b><div style="margin-top:10px">${dist.map(k => { const n = cs.filter(s => sOf(s) === k).length; return `<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between">${badge(k)}<span class="mu">${n}</span></div><div class="bar"><i style="width:${n / tot * 100}%;background:${colors[k]}"></i></div></div>`; }).join('')}</div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><b>${t('recent')}</b><div style="margin-top:8px">${D.acts.slice(0, 8).map(a => `<div class="row"><span><span class="pill" style="background:var(--hv);padding:2px 8px;border-radius:6px;font-size:11px;margin-inline-end:6px">${t('k_' + a.k)}</span>${esc(S.lang === 'ar' ? a.ar : a.en)}</span><span class="mu" style="font-size:12px">${esc(a.by)} · ${a.at}</span></div>`).join('') || `<p class="mu">${t('norec')}</p>`}</div></div>`;
+}
+
+function memList() {
+  const term = S.q.trim().toLowerCase();
+  const rows = D.mem.map(m => ({ m, st: mSt(m.id) })).filter(({ m, st }) =>
+    (S.f === 'ALL' || st === S.f) && (!term || m.name.toLowerCase().includes(term) || m.id.toLowerCase().includes(term) || m.phone.includes(term)));
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE)); S.pg = Math.min(S.pg, pages);
+  const vis = rows.slice((S.pg - 1) * PAGE, S.pg * PAGE);
+  return `<div class="tw"><table><thead><tr><th>${t('id')}</th><th>${t('member')}</th><th>${t('phone')}</th><th>${t('join')}</th><th>${t('expiry')}</th><th>${t('status')}</th><th>${t('actions')}</th></tr></thead><tbody>
+  ${vis.map(({ m, st }) => { const c = cur(m.id); return `<tr><td class="mu" style="font-family:monospace">${m.id}</td><td><b>${esc(m.name)}</b></td><td>${m.phone}</td><td>${m.join}</td><td>${c ? c.end : '—'}</td><td>${badge(st)}</td>
+  <td><button class="btn s" data-a="profile" data-id="${m.id}">${t('view')}</button> ${isAdm() ? `<button class="btn s" data-a="editMem" data-id="${m.id}">${t('edit')}</button>` : ''}</td></tr>`; }).join('') || `<tr><td colspan="7" class="mu">${t('norec')}</td></tr>`}
+  </tbody></table></div>${pager(rows.length, pages)}`;
+}
+function mem() {
+  const filters = [['ALL', 'all'], ['Active', 'Active'], ['Expiring Soon', 'Expiring Soon'], ['Expired', 'Expired'], ['Frozen', 'Frozen'], ['Cancelled', 'Cancelled'], ['None', 'None']];
+  return `<div class="tb"><input class="grow" data-s="mem" value="${esc(S.q)}" placeholder="${t('search')}">
+  <select data-sel="f">${filters.map(([v, k]) => `<option value="${v}" ${S.f === v ? 'selected' : ''}>${t(k)}</option>`).join('')}</select>
+  ${isAdm() ? `<button class="btn p" data-a="addMem">＋ ${t('addMem')}</button>` : ''}</div>
+  <div id="list">${memList()}</div>`;
+}
+
+function subList() {
+  const term = S.q.trim().toLowerCase();
+  let rows = D.subs.map(s => ({ s, st: sOf(s) })).filter(({ s, st }) =>
+    (S.f === 'ALL' || st === S.f) && (!term || s.id.toLowerCase().includes(term) || mName(s.m).toLowerCase().includes(term) || pName(s.p).toLowerCase().includes(term)));
+  rows.sort((a, b) => S.sort === 'end' ? a.s.end.localeCompare(b.s.end) : S.sort === 'amt' ? b.s.amt - a.s.amt : b.s.at.localeCompare(a.s.at));
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE)); S.pg = Math.min(S.pg, pages);
+  const vis = rows.slice((S.pg - 1) * PAGE, S.pg * PAGE);
+  return `<div class="tw"><table><thead><tr><th>${t('subId')}</th><th>${t('member')}</th><th>${t('plan')}</th><th>${t('type')}</th><th>${t('emp2')}</th><th>${t('start')}</th><th>${t('end')}</th><th>${t('amount')}</th><th>${t('status')}</th><th>${t('actions')}</th></tr></thead><tbody>
+  ${vis.map(({ s, st }) => `<tr><td style="font-family:monospace"><b>${s.id}</b></td><td><b>${esc(mName(s.m))}</b></td><td>${esc(pName(s.p))}</td><td>${s.type === 'Renewal' ? t('typeRen') : t('typeNew')}</td><td class="mu">${esc(uName(s.u))}</td><td>${s.start}</td><td>${s.end}</td><td>${s.amt}</td><td>${badge(st)}</td>
+  <td><button class="btn s" data-a="viewSub" data-id="${s.id}">${t('view')}</button></td></tr>`).join('') || `<tr><td colspan="10" class="mu">${t('norec')}</td></tr>`}
+  </tbody></table></div>${pager(rows.length, pages)}`;
+}
+function subsP() {
+  const filters = ['ALL', 'Active', 'Expiring Soon', 'Expired', 'Frozen', 'Cancelled'];
+  return `<div class="tb"><input class="grow" data-s="sub" value="${esc(S.q)}" placeholder="${t('search')}">
+  <select data-sel="f">${filters.map(v => `<option value="${v}" ${S.f === v ? 'selected' : ''}>${t(v === 'ALL' ? 'all' : v)}</option>`).join('')}</select>
+  <select data-sel="sort"><option value="end" ${S.sort === 'end' ? 'selected' : ''}>${t('sortEnd')}</option><option value="new" ${S.sort === 'new' ? 'selected' : ''}>${t('sortNew')}</option><option value="amt" ${S.sort === 'amt' ? 'selected' : ''}>${t('sortAmt')}</option></select>
+  <button class="btn p" data-a="newSub">＋ ${t('newSub')}</button></div>
+  <div id="list">${subList()}</div>`;
+}
+
+function plansP() {
+  return `<div class="tb">${isAdm() ? `<button class="btn p" data-a="addPlan">＋ ${t('addPlan')}</button>` : ''}</div>
+  <div class="grid g4">${D.plans.map(p => `<div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px">
+   <div><div style="display:flex;justify-content:space-between;gap:8px"><div><div class="mu" style="font-size:11px;font-family:monospace">${p.id}</div><b style="font-size:15px">${esc(S.lang === 'ar' ? p.ar : p.en)}</b></div>${badge(p.active ? 'Active' : 'Inactive')}</div>
+   <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--bd);margin-top:14px;padding-top:12px"><span style="font-size:24px;font-weight:800;color:var(--pr)">${p.price} <small>JD</small></span><span class="mu">${p.days} ${t('days')}</span></div></div>
+   ${isAdm() ? `<div style="display:flex;gap:6px"><button class="btn" style="flex:1" data-a="editPlan" data-id="${p.id}">${t('edit')}</button><button class="btn" data-a="togPlan" data-id="${p.id}">${p.active ? t('deactivate') : t('activate')}</button></div>` : ''}
+  </div>`).join('')}</div>`;
+}
+
+function ren() {
+  const all = curAll().sort((a, b) => a.end.localeCompare(b.end));
+  const groups = { ap: ['Expiring Soon'], ex: ['Expired'], pa: ['Frozen', 'Cancelled'] };
+  const names = { ap: t('tApp'), ex: t('tExp'), pa: t('tPau') };
+  const list = all.filter(s => groups[S.tab].includes(sOf(s)));
+  const acts = s => { const st = sOf(s); let b = '';
+    if (st === 'Expiring Soon' || st === 'Expired') b += `<button class="btn s g" data-a="act" data-k="renew" data-id="${s.id}">${t('renew')}</button> `;
+    if (st === 'Frozen') b += `<button class="btn s p" data-a="act" data-k="resume" data-id="${s.id}">${t('resume')}</button> `;
+    if (st === 'Active' || st === 'Expiring Soon') b += `<button class="btn s" data-a="act" data-k="freeze" data-id="${s.id}">${t('freeze')}</button> `;
+    if (st !== 'Cancelled') b += `<button class="btn s d" data-a="act" data-k="cancel" data-id="${s.id}">${t('cancelSub')}</button>`;
+    return b; };
+  return `<p class="mu" style="margin-top:0">${t('renSub')} · <span class="note" style="display:inline-block">${t('rule')}</span></p>
+  <div class="tb">${Object.keys(groups).map(k => `<button class="btn ${S.tab === k ? 'p' : ''}" data-a="tab" data-k="${k}">${names[k]} (${all.filter(s => groups[k].includes(sOf(s))).length})</button>`).join('')}</div>
+  <div class="tw"><table><thead><tr><th>${t('member')}</th><th>${t('phone')}</th><th>${t('plan')}</th><th>${t('end')}</th><th>${t('remaining')}</th><th>${t('status')}</th><th>${t('actions')}</th></tr></thead><tbody>
+  ${list.map(s => { const m = D.mem.find(x => x.id === s.m), r = rem(s.end); return `<tr><td><b>${esc(m.name)}</b></td><td>${m.phone}</td><td>${esc(pName(s.p))}</td><td>${s.end}</td>
+  <td style="font-weight:700;color:${r < 0 ? '#dc2626' : '#f97316'}">${r < 0 ? Math.abs(r) + ' ' + t('days') + ' ' + t('overdue') : r + ' ' + t('days')}</td><td>${badge(sOf(s))}</td><td>${acts(s)}</td></tr>`; }).join('') || `<tr><td colspan="7" class="mu">${t('norec')}</td></tr>`}
+  </tbody></table></div>`;
+}
+
+function rep() {
+  if (!S.from) { const d = new Date(); S.from = fmt(new Date(d.getFullYear(), d.getMonth(), 1)); S.to = today(); }
+  const inR = D.subs.filter(s => s.start >= S.from && s.start <= S.to);
+  const rr = inR.reduce((a, s) => a + s.amt, 0);
+  const renN = inR.filter(s => s.type === 'Renewal').length;
+  const cs = curAll(), c = k => cs.filter(s => sOf(s) === k).length;
+  const months = Array.from({ length: 6 }, (_, i) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - (5 - i)); const k = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; return { l: d.toLocaleDateString(S.lang === 'ar' ? 'ar-JO' : 'en-US', { month: 'short' }), v: D.subs.filter(s => s.start.startsWith(k)).reduce((a, s) => a + s.amt, 0) }; });
+  const mx = Math.max(1, ...months.map(m => m.v));
+  const pr = D.plans.map(p => ({ n: S.lang === 'ar' ? p.ar : p.en, v: inR.filter(s => s.p === p.id).reduce((a, s) => a + s.amt, 0) }));
+  const px = Math.max(1, ...pr.map(p => p.v));
+  return `<p class="mu" style="margin-top:0">${t('repSub')}</p>
+  <div class="tb"><label class="mu">${t('fromD')}</label><input type="date" value="${S.from}" data-sel="from"><label class="mu">${t('toD')}</label><input type="date" value="${S.to}" data-sel="to"><button class="btn g" data-a="csv">⬇ ${t('csv')}</button></div>
+  <div class="grid g4" style="margin-bottom:14px">${stat(t('tm'), D.mem.length, '#2563eb')}${stat(t('actS'), c('Active'), '#16a34a')}${stat(t('expd'), c('Expired'), '#dc2626')}${stat(t('frozenS'), c('Frozen'), '#3b82f6')}${stat(t('rangeRev'), rr + ' JD')}${stat(t('renCount'), renN, '#16a34a')}</div>
+  <div class="grid g2"><div class="card"><b>${t('monthChart')}</b><div class="chart" style="margin-top:12px">${months.map(m => `<div><span>${m.v}</span><i style="height:${Math.max(3, m.v / mx * 100)}%"></i><span class="mu">${m.l}</span></div>`).join('')}</div></div>
+  <div class="card"><b>${t('planBreak')}</b><div style="margin-top:12px">${pr.map(p => `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between"><span>${esc(p.n)}</span><b>${p.v} JD</b></div><div class="bar"><i style="width:${p.v / px * 100}%"></i></div></div>`).join('')}</div></div></div>`;
+}
+
+function emp() {
+  return `<div class="tb"><button class="btn p" data-a="addEmp">＋ ${t('addEmp')}</button></div>
+  <div class="tw"><table><thead><tr><th>${t('id')}</th><th>${t('fullName')}</th><th>${t('username')}</th><th>${t('role')}</th><th>${t('phone')}</th><th>${t('shift')}</th><th>${t('actions')}</th></tr></thead><tbody>
+  ${D.users.map(u => `<tr><td style="font-family:monospace">${u.id}</td><td><b>${esc(u.name)}</b></td><td style="font-family:monospace">${esc(u.un)}</td><td>${badge(u.role === 'Admin' ? 'Active' : 'Frozen').replace(/>.*?</, '>' + (u.role === 'Admin' ? t('admin') : t('receptionist')) + '<')}</td><td>${u.phone}</td><td class="mu">${esc(u.shift)}</td><td><button class="btn s" data-a="editEmp" data-id="${u.id}">${t('edit')}</button></td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+function setP() {
+  return `<div class="grid g2"><div class="card"><b>${t('appearance')}</b>
+  <div class="row" style="margin-top:10px"><div><b>${t('theme')}</b><div class="mu" style="font-size:12px">${S.theme === 'light' ? t('light') : t('dark')}</div></div><button class="btn p" data-a="theme">${S.theme === 'light' ? t('dark') : t('light')}</button></div>
+  <div class="row"><div><b>${t('language')}</b><div class="mu" style="font-size:12px">${S.lang === 'en' ? 'English (LTR)' : 'العربية (RTL)'}</div></div><button class="btn" data-a="lang">${S.lang === 'en' ? 'العربية' : 'English'}</button></div></div>
+  <div class="card"><b>${t('account')}</b><p style="margin:10px 0 0">${esc(S.u.name)} · <span class="mu" style="font-family:monospace">@${esc(S.u.un)}</span></p></div>
+  <div class="card" style="grid-column:1/-1"><b>${t('archT')}</b><p class="mu" style="line-height:1.7">${t('archB')}</p></div></div>`;
+}
+
+/* ============ Modals & forms ============ */
+const A = {
+  go: d => { S.p = d.p; S.open = false; S.q = ''; S.f = 'ALL'; S.pg = 1; render(); if (d.new) setTimeout(() => A.addMem(), 0); },
+  logout: () => { sessionStorage.removeItem('gp.user'); S.u = null; S.sess = null; render(); },
+  lang: () => { S.lang = S.lang === 'en' ? 'ar' : 'en'; localStorage.setItem('gp.lang', S.lang); render(); },
+  theme: () => { S.theme = S.theme === 'light' ? 'dark' : 'light'; localStorage.setItem('gp.theme', S.theme); render(); },
+  col: () => { S.col = !S.col; render(); },
+  menu: () => { S.open = !S.open; render(); },
+  pw: () => { const i = document.querySelector('input[name=p]'), b = document.querySelector('[data-a=pw]'); i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? t('show') : t('hide'); },
+  demo: d => { document.querySelector('input[name=u]').value = d.u; document.querySelector('input[name=p]').value = d.p; },
+  pg: d => { S.pg += +d.n; render(); },
+  tab: d => { S.tab = d.k; render(); },
+  close: () => closeM(),
+  notif: () => {
+    const al = curAll().filter(s => sOf(s) === 'Expiring Soon');
+    openM(t('notifs'), al.length ? al.map(s => `<div class="row"><span><b>${esc(mName(s.m))}</b> · ${rem(s.end)} ${t('days')}</span><button class="btn s g" data-a="act" data-k="renew" data-id="${s.id}">${t('renew')}</button></div>`).join('') : `<p class="mu">${t('noAlerts')}</p>`, 'show');
+  },
+  profile: d => {
+    const m = D.mem.find(x => x.id === d.id); const subs = D.subs.filter(s => s.m === m.id).sort((a, b) => b.end.localeCompare(a.end)); const c = cur(m.id);
+    openM(t('profile'), `<div class="grid g2" style="margin-bottom:12px"><div class="card"><b>${t('personal')}</b><div style="margin-top:8px"><b>${esc(m.name)}</b><div>${m.phone}</div><div class="mu">${t('join')}: ${m.join}</div></div></div>
+    <div class="card"><b>${t('curSub')}</b><div style="margin-top:8px">${c ? `${esc(pName(c.p))}<div class="mu" style="font-size:12px">${c.start} → ${c.end}</div><div style="margin-top:6px">${badge(sOf(c))}</div>` : `<span class="mu">${t('none')}</span>`}</div>
+    <button class="btn g s" style="margin-top:10px" data-a="newSubFor" data-id="${m.id}">＋ ${t('createFor')}</button></div></div>
+    <b>${t('history')}</b><div class="tw" style="margin-top:6px"><table><thead><tr><th>${t('subId')}</th><th>${t('plan')}</th><th>${t('start')}</th><th>${t('end')}</th><th>${t('amount')}</th><th>${t('status')}</th></tr></thead><tbody>
+    ${subs.map(s => `<tr><td style="font-family:monospace">${s.id}</td><td>${esc(pName(s.p))}</td><td>${s.start}</td><td>${s.end}</td><td>${s.amt}</td><td>${badge(sOf(s))}</td></tr>`).join('') || `<tr><td colspan="6" class="mu">${t('norec')}</td></tr>`}</tbody></table></div>
+    <p style="margin-top:10px">${t('totalPaid')}: <b>${subs.reduce((a, s) => a + s.amt, 0)} JD</b></p>`, 'show', true);
+  },
+  viewSub: d => {
+    const s = D.subs.find(x => x.id === d.id), st = sOf(s), c = isCur(s);
+    const row = (k, v) => `<div class="row"><span class="mu">${k}</span><b>${v}</b></div>`;
+    openM(t('subDetails'), row(t('subId'), s.id) + row(t('member'), esc(mName(s.m))) + row(t('plan'), esc(pName(s.p))) + row(t('emp2'), esc(uName(s.u))) + row(t('start') + ' → ' + t('end'), `${s.start} → ${s.end}`) + row(t('amount'), s.amt + ' JD') + `<div class="row"><span class="mu">${t('status')}</span>${badge(st)}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px">
+      ${c && ['Active', 'Expiring Soon', 'Expired'].includes(st) ? `<button class="btn g s" data-a="act" data-k="renew" data-id="${s.id}">${t('renew')}</button>` : ''}
+      ${c && ['Active', 'Expiring Soon'].includes(st) ? `<button class="btn s" data-a="act" data-k="freeze" data-id="${s.id}">${t('freeze')}</button>` : ''}
+      ${c && st === 'Frozen' ? `<button class="btn s p" data-a="act" data-k="resume" data-id="${s.id}">${t('resume')}</button>` : ''}
+      ${c && st !== 'Cancelled' ? `<button class="btn s d" data-a="act" data-k="cancel" data-id="${s.id}">${t('cancelSub')}</button>` : ''}
+    </div>`, 'show');
+  },
+  act: d => {
+    const s = D.subs.find(x => x.id === d.id), m = mName(s.m), p = pName(s.p);
+    const msg = { renew: t('mRenew', { plan: p, name: m, end: renewEnd(s) }), freeze: t('mFreeze', { name: m }), resume: t('mResume', { name: m }), cancel: t('mCancel', { name: m }) }[d.k];
+    PEND = d.k + '|' + d.id;
+    openM(t('confirmT'), `<p>${msg}</p>`, 'confirm');
+    $('#m form button.p').textContent = t('confirm');
+    if (d.k === 'cancel') $('#m form button.p').className = 'btn d';
+  },
+  newSub: () => { subForm(); },
+  newSubFor: d => { closeM(); subForm(d.id); },
+  addMem: () => memForm(),
+  editMem: d => memForm(d.id),
+  addPlan: () => planForm(),
+  editPlan: d => planForm(d.id),
+  togPlan: d => { if (!isAdm()) return toast(t('noPerm'), true); const p = D.plans.find(x => x.id === d.id); p.active = !p.active; save(); render(); },
+  addEmp: () => empForm(),
+  editEmp: d => empForm(d.id),
+  csv: () => {
+    const h = ['id_sub', 'id_member', 'member', 'id_plan', 'plan', 'type', 'start_date', 'end_date', 'amount_paid', 'status'];
+    const rows = D.subs.filter(s => s.start >= S.from && s.start <= S.to).map(s => [s.id, s.m, mName(s.m), s.p, pName(s.p), s.type, s.start, s.end, s.amt, sOf(s)].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+    const text = '\uFEFF' + [h.join(','), ...rows].join('\n');
+    openM(t('csv'), `<p class="mu" style="margin-top:0">${t('csvHint')}</p><textarea rows="12" readonly style="width:100%;font-family:monospace;font-size:12px">${esc(text)}</textarea>`, 'show', true);
+  },
+};
+document.addEventListener('click', e => {
+  if (e.target.classList && e.target.classList.contains('mask')) return closeM();
+  const el = e.target.closest('[data-a]');
+  if (!el || el.disabled) return;
+  const fn = A[el.dataset.a];
+  if (fn) fn(el.dataset);
+});
+
+function memForm(id) {
+  const m = id ? D.mem.find(x => x.id === id) : { name: '', phone: '', join: today() };
+  openM(id ? t('editMem') : t('addMem'), fl('name', t('fullName'), 'text', m.name) + fl('phone', t('phone'), 'text', m.phone, 'dir="ltr" placeholder="+962 79 000 0000"') + fl('join', t('join'), 'date', m.join), 'mem', false, id || '');
+}
+function planForm(id) {
+  const p = id ? D.plans.find(x => x.id === id) : { en: '', ar: '', days: 30, price: 0 };
+  openM(id ? t('editPlan') : t('addPlan'), fl('en', t('name_en'), 'text', p.en) + fl('ar', t('name_ar'), 'text', p.ar) + `<div class="grid g2" style="gap:10px">${fl('days', t('duration'), 'number', p.days, 'min="1"')}${fl('price', t('price'), 'number', p.price, 'min="0" step="0.5"')}</div>`, 'plan', false, id || '');
+}
+function empForm(id) {
+  const u = id ? D.users.find(x => x.id === id) : { name: '', un: '', pw: '', role: 'User', phone: '', shift: '' };
+  openM(id ? t('editEmp') : t('addEmp'), fl('name', t('fullName'), 'text', u.name) + `<div class="grid g2" style="gap:10px">${fl('un', t('username'), 'text', u.un, 'dir="ltr"')}${fl('pw', t('password'), 'text', id ? '' : u.pw, `dir="ltr" placeholder="${id ? '(unchanged)' : ''}"`)}</div>
+  <div class="grid g2" style="gap:10px"><div class="fl"><label>${t('role')}</label><select name="role"><option value="User" ${u.role === 'User' ? 'selected' : ''}>${t('receptionist')}</option><option value="Admin" ${u.role === 'Admin' ? 'selected' : ''}>${t('admin')}</option></select></div>${fl('phone', t('phone'), 'text', u.phone, 'dir="ltr"')}</div>` + fl('shift', t('shift'), 'text', u.shift), 'emp', false, id || '');
+}
+function subForm(mid) {
+  const ap = D.plans.filter(p => p.active);
+  const first = ap[0];
+  openM(t('newSub'), `<div class="fl"><label>${t('selMem')}</label><select name="m">${D.mem.map(m => `<option value="${m.id}" ${m.id === (mid || D.mem[0].id) ? 'selected' : ''}>${esc(m.name)} (${m.id})</option>`).join('')}</select></div>
+  <div class="fl"><label>${t('selPlan')}</label><select name="p">${ap.map(p => `<option value="${p.id}">${esc(S.lang === 'ar' ? p.ar : p.en)} · ${p.days} ${t('days')} · ${p.price} JD</option>`).join('')}</select></div>
+  <div class="grid g2" style="gap:10px">${fl('start', t('start'), 'date', today())}${fl('amt', t('amount'), 'number', first ? first.price : 0, 'min="0" step="0.5"')}</div>
+  <div class="row" style="background:var(--hv);border-radius:8px;padding:10px 12px;border:0"><span class="mu">${t('calc')}</span><b id="endv">${first ? add(today(), first.days) : '—'}</b></div>`, 'sub', false);
+}
+
+/* ============ Form submit & input handling ============ */
+const F = {
+  login(d) {
+    const u = (d.u || '').trim(), p = d.p || '';
+    if (!u) return t('req');
+    if (!p) return t('req');
+    const found = D.users.find(x => x.un.toLowerCase() === u.toLowerCase() && x.pw === p);
+    if (!found) return t('bad');
+    S.u = found; S.sess = found.id; sessionStorage.setItem('gp.user', found.id); S.p = 'dash'; return null;
+  },
+  mem(d, f) {
+    if (!isAdm()) return te('noperm');
+    if (d.name.trim().length < 2) return te('name');
+    if (!validPhone(d.phone)) return te('phone');
+    if (!isDate(d.join)) return te('date');
+    if (f.dataset.id) { const m = D.mem.find(x => x.id === f.dataset.id); Object.assign(m, { name: d.name.trim(), phone: d.phone.trim(), join: d.join }); logAct('member', `Updated member ${m.name}`, `تعديل بيانات العضو ${m.name}`); }
+    else { const m = { id: nid('MBR', D.mem.map(x => x.id), 4), name: d.name.trim(), phone: d.phone.trim(), join: d.join }; D.mem.unshift(m); logAct('member', `Registered member ${m.name}`, `تسجيل عضو جديد: ${m.name}`); }
+    return null;
+  },
+  plan(d, f) {
+    if (!isAdm()) return te('noperm');
+    const days = +d.days, price = +d.price;
+    if (!d.en.trim() || !d.ar.trim() || !(days > 0) || !(price >= 0)) return te('planf');
+    if (f.dataset.id) Object.assign(D.plans.find(x => x.id === f.dataset.id), { en: d.en.trim(), ar: d.ar.trim(), days, price });
+    else D.plans.push({ id: nid('P', D.plans.map(x => x.id), 1), en: d.en.trim(), ar: d.ar.trim(), days, price, active: true });
+    return null;
+  },
+  sub(d) {
+    const e = svcAddSub(d.m, d.p, d.start, +d.amt);
+    if (e) return te(e);
+    toast(t('okNew')); return null;
+  },
+  emp(d, f) {
+    if (!isAdm()) return te('noperm');
+    if (d.name.trim().length < 2) return te('name');
+    if (d.un.trim().length < 3) return te('req');
+    const dup = D.users.some(u => u.un.toLowerCase() === d.un.trim().toLowerCase() && u.id !== f.dataset.id);
+    if (dup) return te('taken');
+    if (!f.dataset.id && d.pw.length < 4) return te('pw');
+    if (f.dataset.id && d.pw && d.pw.length < 4) return te('pw');
+    if (f.dataset.id) { const u = D.users.find(x => x.id === f.dataset.id); Object.assign(u, { name: d.name.trim(), un: d.un.trim(), role: d.role, phone: d.phone, shift: d.shift, pw: d.pw || u.pw }); }
+    else D.users.push({ id: nid('U', D.users.map(x => x.id), 1), name: d.name.trim(), un: d.un.trim(), pw: d.pw, role: d.role, phone: d.phone, shift: d.shift });
+    return null;
+  },
+  confirm() {
+    const [k, id] = PEND.split('|');
+    const fn = { renew: svcRenew, freeze: svcFreeze, resume: svcResume, cancel: svcCancel }[k];
+    const e = fn(id);
+    PEND = null;
+    if (e) return te(e);
+    toast(t({ renew: 'okRen', freeze: 'okFr', resume: 'okRes', cancel: 'okCan' }[k]), k === 'cancel');
+    return null;
+  },
+  show() { return null; },
+};
+const FORM_OK = { mem: 'saved', plan: 'saved', emp: 'saved' };
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, kind = f.dataset.f;
+  if (!F[kind]) return;
+  if (kind === 'show') return;
+  const data = Object.fromEntries(new FormData(f));
+  if (kind === 'login') {
+    const err = F.login(data);
+    if (err) { $('#ferr').textContent = err; return; }
+    save(); render(); return;
+  }
+  const err = F[kind](data, f);
+  if (err) { const el = f.querySelector('#ferr') || $('#ferr'); if (el) el.textContent = err; return; }
+  save(); closeM(); if (FORM_OK[kind]) toast(t('saved')); render();
+});
+document.addEventListener('input', e => {
+  const s = e.target.dataset.s;
+  if (s === 'mem') { S.q = e.target.value; S.pg = 1; $('#list').innerHTML = memList(); return; }
+  if (s === 'sub') { S.q = e.target.value; S.pg = 1; $('#list').innerHTML = subList(); return; }
+  if (e.target.form && e.target.form.dataset.f === 'sub') {
+    const p = D.plans.find(x => x.id === e.target.form.p.value), st = e.target.form.start.value;
+    if (e.target.name === 'p' && p) e.target.form.amt.value = p.price;
+    $('#endv').textContent = p && isDate(st) ? add(st, p.days) : '—';
+  }
+});
+document.addEventListener('change', e => {
+  const sel = e.target.dataset.sel;
+  if (!sel) return;
+  if (sel === 'f') S.f = e.target.value;
+  else if (sel === 'sort') S.sort = e.target.value;
+  else if (sel === 'from') S.from = e.target.value;
+  else if (sel === 'to') S.to = e.target.value;
+  S.pg = 1;
+  render();
+});
+document.addEventListener('change', e => {
+  if (e.target.form && e.target.form.dataset.f === 'sub' && e.target.name === 'p') {
+    const p = D.plans.find(x => x.id === e.target.value); e.target.form.amt.value = p.price;
+    $('#endv').textContent = add(e.target.form.start.value, p.days);
+  }
+});
+
+/* ============ Boot ============ */
+render();
+</script>
+</body>
+</html>
